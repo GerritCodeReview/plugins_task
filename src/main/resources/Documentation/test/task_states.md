@@ -138,6 +138,18 @@ file: `{root-cfg-prj}:{root-cfg-branch}:task.config`
    "status" : "FAIL"
 }
 
+[root "Root full text PASS"]
+  applicable = message:Test
+  fail = message:Test:change # Like change search, test:change is one word
+  pass = message:Test
+
+{
+   "applicable" : true,
+   "hasPass" : true,
+   "name" : "Root full text PASS",
+   "status" : "PASS"
+}
+
 [root "Root PASS-waiting-fail"]
   applicable = is:open
   fail = NOT is:open

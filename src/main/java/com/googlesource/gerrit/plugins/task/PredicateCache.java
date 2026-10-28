@@ -14,6 +14,7 @@
 
 package com.googlesource.gerrit.plugins.task;
 
+import com.google.gerrit.index.IndexConfig;
 import com.google.gerrit.index.SchemaFieldDefs.SchemaField;
 import com.google.gerrit.index.query.AndPredicate;
 import com.google.gerrit.index.query.NotPredicate;
@@ -22,6 +23,7 @@ import com.google.gerrit.index.query.Predicate;
 import com.google.gerrit.index.query.QueryParseException;
 import com.google.gerrit.server.CurrentUser;
 import com.google.gerrit.server.index.change.ChangeField;
+import com.google.gerrit.server.index.change.ChangeIndexCollection;
 import com.google.gerrit.server.query.change.ChangeData;
 import com.google.gerrit.server.query.change.ChangeIndexPredicate;
 import com.google.gerrit.server.query.change.RegexProjectPredicate;
@@ -31,6 +33,7 @@ import com.google.inject.Inject;
 import com.googlesource.gerrit.plugins.task.statistics.HitHashMap;
 import com.googlesource.gerrit.plugins.task.statistics.StopWatch;
 import com.googlesource.gerrit.plugins.task.util.ThrowingProvider;
+import java.util.Collection;
 
 public class PredicateCache {
   public static class Statistics {
@@ -40,6 +43,7 @@ public class PredicateCache {
   protected final SubmitRequirementChangeQueryBuilder srcqb;
   protected final TaskPluginConfiguration config;
   protected final CurrentUser user;
+  protected final IndexFullTextPredicate.Cache fullText;
   protected final HitHashMap<String, ThrowingProvider<Predicate<ChangeData>, QueryParseException>>
       predicatesByQuery = new HitHashMap<>();
 
@@ -47,10 +51,19 @@ public class PredicateCache {
 
   @Inject
   public PredicateCache(
-      TaskPluginConfiguration config, CurrentUser user, SubmitRequirementChangeQueryBuilder srcqb) {
+      TaskPluginConfiguration config,
+      CurrentUser user,
+      SubmitRequirementChangeQueryBuilder srcqb,
+      ChangeIndexCollection indexes,
+      IndexConfig indexConfig) {
     this.config = config;
     this.user = user;
     this.srcqb = srcqb;
+    this.fullText = new IndexFullTextPredicate.Cache(indexes::getSearchIndex, indexConfig);
+  }
+
+  public void addChanges(Collection<ChangeData> changes) {
+    fullText.addChanges(changes);
   }
 
   public void initStatistics(int summaryCount) {
@@ -75,7 +88,7 @@ public class PredicateCache {
     }
     // never seen 'query' before
     try (StopWatch ignored = predicatesByQuery.createLoadingStopWatch(query, isVisible)) {
-      Predicate<ChangeData> pred = srcqb.parse(query);
+      Predicate<ChangeData> pred = fullText.rewrite(srcqb.parse(query));
       predicatesByQuery.put(query, new ThrowingProvider.Entry<>(pred));
       return pred;
     } catch (QueryParseException e) {
