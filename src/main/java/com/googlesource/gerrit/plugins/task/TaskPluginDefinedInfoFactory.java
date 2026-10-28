@@ -144,6 +144,7 @@ public class TaskPluginDefinedInfoFactory implements ChangePluginDefinedInfoFact
       for (PatchSetArgument psa : options.patchSetArguments) {
         taskConfigCache.masquerade(psa);
       }
+      definitions.addChanges(cds);
       cds.forEach(cd -> pluginInfosByChange.put(cd.getId(), createWithExceptions(cd)));
       if (lastTaskPluginAttribute != null) {
         lastTaskPluginAttribute.queryStatistics = getStatistics(pluginInfosByChange);
