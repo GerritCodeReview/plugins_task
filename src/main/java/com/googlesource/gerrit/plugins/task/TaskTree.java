@@ -175,6 +175,10 @@ public class TaskTree {
     this.pluginName = pluginName;
   }
 
+  public void addChanges(Collection<ChangeData> changes) {
+    predicateCache.addChanges(changes);
+  }
+
   public List<Node> getRootNodes(ChangeData changeData)
       throws ConfigInvalidException, IOException, StorageException {
     this.changeData = changeData;
@@ -759,6 +763,7 @@ public class TaskTree {
                 .entities();
       }
       changesByNamesFactoryQuery.put(query, changeDataList);
+      addChanges(changeDataList);
     }
     return changeDataList;
   }
