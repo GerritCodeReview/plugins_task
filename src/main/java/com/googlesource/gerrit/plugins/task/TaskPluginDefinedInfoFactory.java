@@ -159,7 +159,7 @@ public class TaskPluginDefinedInfoFactory implements ChangePluginDefinedInfoFact
         if (root instanceof Node.Invalid) {
           a.roots.add(invalid());
         } else {
-          if (options.shouldFilterRoot(root.task.name())) {
+          if (options.shouldFilterRoot(root.task.name(), root.task.onDemand)) {
             continue;
           }
           new AttributeFactory(root).create().ifPresent(t -> a.roots.add(t));
@@ -230,8 +230,7 @@ public class TaskPluginDefinedInfoFactory implements ChangePluginDefinedInfoFact
             attribute.change = node.getChangeData().getId().get();
           }
           attribute.hasPass = !(isDuplicate || isExpensive || isAllNull(task.pass, task.fail));
-          if (!(isDuplicate || isExpensive)
-              && !(options.skipFailSubtasks && isFailNow())) {
+          if (!(isDuplicate || isExpensive) && !(options.skipFailSubtasks && isFailNow())) {
             attribute.subTasks = getSubTasks();
           }
           attribute.status = getStatus();

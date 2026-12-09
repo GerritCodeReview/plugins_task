@@ -62,6 +62,7 @@ public class TaskConfig extends VersionedConfigFile {
     public String fail;
     public String failHint;
     public String inProgress;
+    public boolean onDemand;
     public String pass;
     public String preloadTask;
     public Map<String, String> properties;
@@ -85,6 +86,7 @@ public class TaskConfig extends VersionedConfigFile {
       fail = getString(s, KEY_FAIL, null);
       failHint = getString(s, KEY_FAIL_HINT, null);
       inProgress = getString(s, KEY_IN_PROGRESS, null);
+      onDemand = getOnDemand(s);
       pass = getString(s, KEY_PASS, null);
       preloadTask = getString(s, KEY_PRELOAD_TASK, null);
       properties = getProperties(s, KEY_PROPERTIES_PREFIX);
@@ -210,6 +212,7 @@ public class TaskConfig extends VersionedConfigFile {
   public static final String KEY_IN_PROGRESS = "in-progress";
   public static final String KEY_NAME = "name";
   public static final String KEY_NAMES_FACTORY = "names-factory";
+  public static final String KEY_ON_DEMAND = "on-demand";
   public static final String KEY_PASS = "pass";
   public static final String KEY_PLUGIN = "plugin";
   public static final String KEY_PRELOAD_TASK = "preload-task";
@@ -324,6 +327,16 @@ public class TaskConfig extends VersionedConfigFile {
 
   protected int getInt(SubSectionKey s, String key, int def) {
     return cfg.getInt(s.section(), s.subSection(), key, def);
+  }
+
+  protected boolean getOnDemand(SubSectionKey s) {
+    try {
+      return cfg.getBoolean(s.section(), s.subSection(), KEY_ON_DEMAND, false);
+    } catch (IllegalArgumentException e) {
+      // Treat an unparsable value as on-demand. A typo should hide the root
+      // rather than evaluate it for every change.
+      return true;
+    }
   }
 
   protected List<String> getStringList(SubSectionKey s, String key) {

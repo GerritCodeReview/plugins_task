@@ -68,7 +68,8 @@ public class Modules {
         name = "--only",
         usage =
             "Evaluate tasks under this task only. Only root task names are supported."
-                + " This option can be provided multiple times.")
+                + " This option can be provided multiple times. On-demand roots are"
+                + " evaluated only when named here.")
     public List<String> includedRoots = new ArrayList<>();
 
     @Option(name = "--all", usage = "Include all visible tasks in the output")
@@ -117,8 +118,11 @@ public class Modules {
       this.patchSetArgumentFactory = patchSetArgumentFactory;
     }
 
-    public boolean shouldFilterRoot(String rootName) {
-      return !includedRoots.isEmpty() && !includedRoots.contains(rootName);
+    public boolean shouldFilterRoot(String rootName, boolean isOnDemand) {
+      if (includedRoots.isEmpty()) {
+        return isOnDemand;
+      }
+      return !includedRoots.contains(rootName);
     }
   }
 }

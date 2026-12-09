@@ -227,6 +227,26 @@ file: `{root-cfg-prj}:{root-cfg-branch}:task.config`
    "status" : "FAIL"                                  # Test Suite: skip_fail_subtasks
 }                                                      # Test Suite: skip_fail_subtasks
 
+[root "Root on-demand PASS"]
+  on-demand = true
+  pass = True
+  subtask = Subtask PASS
+
+{                                     # Test Suite: on_demand
+   "applicable" : true,               # Test Suite: on_demand
+   "hasPass" : true,                  # Test Suite: on_demand
+   "name" : "Root on-demand PASS",    # Test Suite: on_demand
+   "status" : "PASS",                 # Test Suite: on_demand
+   "subTasks" : [                     # Test Suite: on_demand
+      {                               # Test Suite: on_demand
+         "applicable" : true,         # Test Suite: on_demand
+         "hasPass" : true,            # Test Suite: on_demand
+         "name" : "Subtask PASS",     # Test Suite: on_demand
+         "status" : "PASS"            # Test Suite: on_demand
+      }                               # Test Suite: on_demand
+   ]                                  # Test Suite: on_demand
+}                                     # Test Suite: on_demand
+
 [root "Root grouping PASS (subtask PASS)"]
   subtask = Subtask PASS
 
@@ -3006,10 +3026,10 @@ file: `{root-cfg-prj}:{root-cfg-branch}:task.config`
 [root "Root INVALID Preload"]
   preload-task = missing
 
-{                         # Test Suite: task_only, skip_fail_subtasks
-   "name" : "UNKNOWN",    # Test Suite: task_only, skip_fail_subtasks
-   "status" : "INVALID"   # Test Suite: task_only, skip_fail_subtasks
-}                         # Test Suite: task_only, skip_fail_subtasks
+{                         # Test Suite: task_only, skip_fail_subtasks, on_demand
+   "name" : "UNKNOWN",    # Test Suite: task_only, skip_fail_subtasks, on_demand
+   "status" : "INVALID"   # Test Suite: task_only, skip_fail_subtasks, on_demand
+}                         # Test Suite: task_only, skip_fail_subtasks, on_demand
 
 [root "INVALIDS"]
   subtasks-file = invalids.config

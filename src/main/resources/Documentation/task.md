@@ -348,6 +348,33 @@ defines 3 non overlapping CI systems might look like this:
    ...
 ```
 
+<a id="on-demand"></a>
+
+`on-demand`
+
+: This key marks a root task as on-demand. An on-demand root is skipped
+unless it is named with the **\-\-@PLUGIN@\-\-only** switch. When it is named,
+it is evaluated like any other root. The value is a git config boolean and
+defaults to `false`. An unparsable value is treated as `true`. This key only
+has an effect in `root` sections. A root does not inherit it through
+`preload-task`.
+
+In the config below, "Release Checks" is an on-demand root.
+
+```
+[root "Release Checks"]
+  on-demand = true
+  applicable = status:open
+  pass = label:Code-Review+2
+```
+
+This query evaluates the "Release Checks" root.
+
+```
+ $  ssh -x -p 29418 review-example gerrit query change:123 \
+     --task--applicable --task--only "Release\ Checks" --format json
+```
+
 Subtasks
 --------
 Subtasks define tasks that must pass before their parent task state is
@@ -690,7 +717,8 @@ the last change in the query.
 This switch can be used to only evaluate tasks under a certain root when tasks
 from other roots are unwanted. For example, a CI system may not be interested
 in evaluating tasks for another CI system. The switch can be provided multiple
-times.
+times. A root marked [on-demand](#on-demand) is only evaluated when it is
+named with this switch.
 
 Examples
 --------

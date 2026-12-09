@@ -182,7 +182,8 @@ change4_id=$(gen_change_id)
 change4_number=$(create_repo_change "$OUT/$PROJECT" "$REMOTE_TEST" "$BRANCH" "$change4_id")
 change3_number=$(create_repo_change "$OUT/$PROJECT" "$REMOTE_TEST" "$BRANCH" "$change3_id")
 
-ex2_pjson=$(example "$DOC_STATES" 2 | testdoc_2_pjson)
+# On-demand roots are only output when named with --task--only
+ex2_pjson=$(example "$DOC_STATES" 2 | grep -v "# Test Suite: on_demand$" | testdoc_2_pjson)
 all_pjson=$(echo "$ex2_pjson" | \
     replace_change_properties \
         "" \
@@ -266,6 +267,10 @@ test_generated preview-invalid --task--preview "$cnum,1" --task--invalid "$query
 example "$DOC_STATES" 2 | keep_suites "task_only" | testdoc_2_pjson | \
     ensure json_pp > "$EXPECTED".task-roots-filter
 test_generated task-roots-filter --task--all --task--only "Root\ PASS" "$query"
+
+example "$DOC_STATES" 2 | keep_suites "on_demand" | testdoc_2_pjson | \
+    ensure json_pp > "$EXPECTED".on-demand
+test_generated on-demand --task--all --task--only "Root\ on-demand\ PASS" "$query"
 
 example "$DOC_PATHS" 1 | testdoc_2_cfg | replace_user > "$ROOT_CFG"
 q_setup update_repo "$ALL" "$REMOTE_ALL" "$REF_ALL"
